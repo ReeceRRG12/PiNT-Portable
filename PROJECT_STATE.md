@@ -43,10 +43,48 @@ Work exceeding 30 minutes will continue in verified, resumable stages. Preserve
   it must become the latest stable release. Version metadata and release notes
   now target v1.6.0. The code is on `codex/stability-review-20261025`.
 
-Next action: verify the versioned source, commit and push to main without force,
-wait for Windows x64 and macOS arm64/x64 CI on that exact commit, verify downloaded
-packages, tag v1.6.0 and publish it with checksums as latest stable. Fast-forward the
-stable branch to the released source and record publication evidence here.
+### Release checkpoint, v1.6.0 published
+
+- [PiNT Desktop 1.6.0](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.6.0)
+  was published on 25 October 2026 at 12:14:59 UTC as the latest stable release.
+  GitHub's latest-release endpoint confirms release ID `423380563`, draft false
+  and prerelease false. Reece explicitly approved stable status after the
+  outstanding physical acceptance and signing limitations were explained.
+- Release source `9a30529c664b622cb8a6b794ee992b6440c65892` was pushed to main
+  without force. Annotated tag `v1.6.0` resolves to that exact commit.
+- Exact-commit CI passed:
+  [Windows x64](https://github.com/ReeceRRG12/PiNT-Portable/actions/runs/40191764774)
+  ran all 86 tests successfully;
+  [macOS arm64/x64](https://github.com/ReeceRRG12/PiNT-Portable/actions/runs/40191764775)
+  ran 86 tests per architecture, with 85 passing and the Windows-only check skipped.
+  Runtime imports, packaging and both Mac signature integrity checks also passed.
+- Downloaded Windows executable verified as x64, fixed/product version 1.6.0.0,
+  product string 1.6.0, no prerelease flag and no embedded signature.
+- Both Mac ZIPs passed archive integrity checks and were extracted with ditto.
+  Info.plists report version/build 1.6.0 and the stable display string. All 80
+  Mach-O files per package have the expected arm64 or x86_64 architecture; both
+  extracted bundles passed `codesign --verify --deep --strict`.
+- The actual downloaded arm64 package was launched and visually checked: adapter
+  chooser and main window rendered successfully, showing v1.6.0. No scans started;
+  the task-owned smoke test was quit afterwards.
+- Published assets: `PiNT-1.6.0-windows-x64.exe`,
+  `PiNT-1.6.0-macos-arm64.zip`, `PiNT-1.6.0-macos-x64.zip`, `SHA256SUMS.txt`.
+  All four uploaded files were downloaded before publication and matched the
+  verified local files byte for byte. Remote sizes and SHA-256 digests matched
+  before and after publication. The manifest records the three package hashes.
+- Local packages, logs and verification JSON are under
+  `/tmp/pint-release-1.6.0-20261025`; durable downloads and build evidence are the
+  release and CI links above. This checkpoint is documentation after the release
+  tag and does not alter the binaries. The stable branch points at release source
+  `9a30529`; main additionally records this publication checkpoint.
+
+Current stage: review, confirmed repairs, verification and latest stable
+publication complete. Remaining platform acceptance is disclosed in the release:
+physical Windows/macOS interoperability, clean-system capture setup and Apple
+Developer ID signing/notarisation. These were not performed or claimed complete.
+No further release action is pending. Future maintenance should start from current
+main, retain this exact release evidence and address those platform checks when
+the necessary target systems and signing credentials are available.
 
 ## Current maintenance task — 10 October 2026
 
