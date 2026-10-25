@@ -89,7 +89,7 @@ def _sort_key(value):
     except ValueError:
         pass
     # Tagged pieces avoid comparing str with int for mixed text/numeric cells.
-    return (1, tuple((0, int(part)) if part.isdigit() else (1, part.casefold())
+    return (1, tuple((0, int(part)) if part.isdecimal() else (1, part.casefold())
                      for part in re.split(r"(\d+)", text) if part))
 
 

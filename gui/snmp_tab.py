@@ -172,8 +172,11 @@ class SnmpTab:
 
         try:
             port = int(self._port_var.get())
+            if not 1 <= port <= 65535:
+                raise ValueError
         except ValueError:
-            port = 161
+            self._status.configure(text="Enter a port from 1 to 65535", text_color=theme.ERROR)
+            return
 
         version = 1 if self._version_var.get() == "v2c" else 0
         op      = self._op_var.get()
@@ -218,17 +221,20 @@ class SnmpTab:
             if errors and not rows:
                 self._root.after(0, self._finish_error, errors[0])
             else:
-                self._root.after(0, self._update_ui, rows)
+                self._root.after(0, self._update_ui, rows, errors[0] if errors else None)
 
-    def _update_ui(self, rows):
+    def _update_ui(self, rows, error=None):
         self._progress.stop()
         self._results = rows
         for oid, value in rows:
             self._tree.insert("", "end", values=(oid, value))
         count = len(rows)
         self._status.configure(
-            text=f"✅ {count} result{'s' if count != 1 else ''}",
-            text_color=theme.SUCCESS if count > 0 else theme.FG_DIM)
+            text=(f"WALK incomplete: {count} partial results" if error else
+                  f"✅ {count} result{'s' if count != 1 else ''}"),
+            text_color=theme.WARNING if error else theme.SUCCESS if count > 0 else theme.FG_DIM)
+        if error:
+            self._detail.configure(text=error)
         self._query_btn.configure(state="normal")
         if rows:
             self._copy_btn.configure(state="normal")

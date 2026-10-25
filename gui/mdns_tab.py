@@ -200,12 +200,13 @@ class MdnsTab:
         if not filepath:
             return
         try:
+            from exporter import csv_text
             with open(filepath, "w", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
                 writer.writerow(["Device Name", "Service Type", "IP Address", "Raw"])
                 for d in self._results:
-                    writer.writerow([d.get("friendly",""), d.get("type",""),
-                                      d.get("ip",""),      d.get("raw","")])
+                    writer.writerow([csv_text(d.get(key, ""))
+                                     for key in ("friendly", "type", "ip", "raw")])
         except (OSError, UnicodeError) as exc:
             self.status.configure(text=f"Export failed: {exc}", text_color=theme.ERROR)
             return

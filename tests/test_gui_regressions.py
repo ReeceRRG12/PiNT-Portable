@@ -97,9 +97,12 @@ class AppCallbackTests(unittest.TestCase):
         app.root = Mock()
         app._state = SimpleNamespace(selected_iface="en9")
         app._iface_label = Mock()
+        app._monitor_tab, app._arp_tab = Mock(), Mock()
         app._change_interface()
         self.assertIsNone(app._state.selected_iface)
         app._iface_label.configure.assert_called_once_with(text="Auto-detect")
+        app._monitor_tab._stop.assert_called_once()
+        app._arp_tab.on_interface_changed.assert_called_once()
 
     def test_session_summary_distinguishes_unknown_dhcp_from_static(self):
         session = SessionManager()

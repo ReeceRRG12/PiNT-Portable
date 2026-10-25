@@ -98,7 +98,8 @@ class PortSocketRegressionTests(unittest.TestCase):
                 socket.__enter__.return_value = socket
                 getattr(socket, method).side_effect = OSError("fixture failure")
                 with patch.object(port_scanner.socket, "socket", return_value=socket):
-                    self.assertEqual(port_scanner.scan_ports("192.0.2.1", [80]), [])
+                    with self.assertRaisesRegex(OSError, "fixture failure"):
+                        port_scanner.scan_ports("192.0.2.1", [80])
                 socket.__exit__.assert_called_once()
 
     def test_open_port_results_and_progress_survive_socket_context(self):

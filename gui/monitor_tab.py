@@ -105,6 +105,7 @@ class MonitorTab:
         self._baseline     = None
         self._running      = False
         self._after_id     = None
+        self._generation   = 0
         self._build(parent)
 
     # ── Build UI ──────────────────────────────────────────────────────────────
@@ -221,6 +222,7 @@ class MonitorTab:
             return
 
         self._baseline = _get_counters(self._psutil_iface)
+        self._generation += 1
         self._running  = True
         self._start_btn.configure(state="disabled")
         self._stop_btn.configure(state="normal")
@@ -233,6 +235,7 @@ class MonitorTab:
 
     def _stop(self):
         self._running = False
+        self._generation += 1
         if self._after_id:
             self._root.after_cancel(self._after_id)
             self._after_id = None
@@ -249,17 +252,18 @@ class MonitorTab:
     def _poll(self):
         if not self._running:
             return
-        threading.Thread(target=self._fetch, daemon=True).start()
+        threading.Thread(target=self._fetch,
+                         args=(self._generation, self._psutil_iface), daemon=True).start()
 
-    def _fetch(self):
-        if not self._psutil_iface:
+    def _fetch(self, generation, iface):
+        if not iface:
             return
-        speed, duplex, is_up = _get_link_stats(self._psutil_iface)
-        current = _get_counters(self._psutil_iface)
-        self._root.after(0, self._refresh_ui, speed, duplex, is_up, current)
+        speed, duplex, is_up = _get_link_stats(iface)
+        current = _get_counters(iface)
+        self._root.after(0, self._refresh_ui, speed, duplex, is_up, current, generation)
 
-    def _refresh_ui(self, speed, duplex, is_up, current):
-        if not self._running:
+    def _refresh_ui(self, speed, duplex, is_up, current, generation):
+        if not self._running or generation != self._generation:
             return
 
         if is_up:

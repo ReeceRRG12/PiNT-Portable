@@ -43,7 +43,8 @@ class ArpTab:
                      fg_color="transparent", text_color=theme.FG_DIM,
                      font=theme.font(10)).pack(side="left")
 
-        self._subnet_var = tk.StringVar(value=self._detect_subnet())
+        self._detected_subnet = self._detect_subnet()
+        self._subnet_var = tk.StringVar(value=self._detected_subnet)
         ctk.CTkEntry(opts,
                      textvariable=self._subnet_var,
                      fg_color=theme.PANEL, text_color=theme.FG,
@@ -104,6 +105,12 @@ class ArpTab:
             return ""
 
     # ── Scan ──────────────────────────────────────────────────────────────────
+
+    def on_interface_changed(self):
+        previous = self._detected_subnet
+        self._detected_subnet = self._detect_subnet()
+        if self._subnet_var.get().strip() in ("", previous):
+            self._subnet_var.set(self._detected_subnet)
 
     def _start_scan(self):
         network = self._subnet_var.get().strip()

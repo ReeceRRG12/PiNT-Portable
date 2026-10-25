@@ -229,6 +229,13 @@ def _build_mdns_sheet(wb, mdns_scans):
 
 # ── Public API ────────────────────────────────────────────────────────────────
 
+def csv_text(value):
+    """Keep discovered strings from becoming formulas in spreadsheet CSV import."""
+    if isinstance(value, str) and (value.startswith(("\t", "\r", "\n")) or
+                                   value.lstrip().startswith(("=", "+", "-", "@"))):
+        return "'" + value
+    return value
+
 def export_xlsx(session, filepath):
     """
     Export the full session to an .xlsx file.
@@ -293,7 +300,7 @@ def export_csv(session, filepath):
         writer.writerow(["Timestamp", "Protocol", "Switch", "Port",
                           "Model / Description", "Management IP", "VLAN"])
         for entry in session.port_scans:
-            writer.writerow([
+            writer.writerow([csv_text(value) for value in [
                 entry["timestamp"],
                 entry["protocol"],
                 entry["switch"],
@@ -301,4 +308,4 @@ def export_csv(session, filepath):
                 entry["model"],
                 entry["ip"],
                 entry["vlan"],
-            ])
+            ]])

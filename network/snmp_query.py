@@ -4,7 +4,9 @@ No external dependencies — works on Python 3.12+.
 """
 
 import socket
-import os
+import secrets
+import time
+import math
 
 PYSNMP_AVAILABLE = True   # always True — no external library needed
 
@@ -183,54 +185,111 @@ def _decode_value(tag, raw):
     return f"0x{raw.hex()} (tag={tag:#04x})"
 
 
-def _parse_response(data):
+class _UnrelatedResponse(ValueError):
+    pass
+
+
+class _SnmpError(ValueError):
+    def __init__(self, status):
+        self.status = status
+        super().__init__(f"SNMP error-status {status}")
+
+
+def _field(data, off, expected_tag):
+    tag, value, end = _parse_tlv(data, off)
+    if tag != expected_tag:
+        raise ValueError("Unexpected SNMP BER field type")
+    if expected_tag == 0x02 and not value:
+        raise ValueError("Empty SNMP integer")
+    return value, end
+
+
+def _parse_response(data, request_id=None, community=None, version=None):
     """Return list of (oid_str, value_str) from a raw SNMP response."""
-    _, msg, _ = _parse_tlv(data, 0)        # outer SEQUENCE
+    msg, end = _field(data, 0, 0x30)
+    if end != len(data):
+        raise ValueError("Trailing data in SNMP response")
     off = 0
-    _, _, off = _parse_tlv(msg, off)        # version
-    _, _, off = _parse_tlv(msg, off)        # community
-    _, pdu, _ = _parse_tlv(msg, off)        # response PDU
+    wire_version, off = _field(msg, off, 0x02)
+    wire_community, off = _field(msg, off, 0x04)
+    pdu, end = _field(msg, off, 0xA2)
+    if end != len(msg):
+        raise ValueError("Trailing fields in SNMP message")
+    if (version is not None and int.from_bytes(wire_version, 'big') != version
+            or community is not None and wire_community != community.encode()):
+        raise _UnrelatedResponse("SNMP reply does not match this request")
 
     poff = 0
-    _, _, poff = _parse_tlv(pdu, poff)      # request-id
-    _, err_raw, poff = _parse_tlv(pdu, poff)
-    _, _, poff = _parse_tlv(pdu, poff)      # error-index
+    wire_id, poff = _field(pdu, poff, 0x02)
+    if request_id is not None and int.from_bytes(wire_id, 'big', signed=True) != request_id:
+        raise _UnrelatedResponse("SNMP reply does not match this request")
+    err_raw, poff = _field(pdu, poff, 0x02)
+    _, poff = _field(pdu, poff, 0x02)
 
     err = int.from_bytes(err_raw, 'big')
     if err:
-        raise ValueError(f"SNMP error-status {err}")
+        raise _SnmpError(err)
 
-    _, varbinds, _ = _parse_tlv(pdu, poff)
+    varbinds, end = _field(pdu, poff, 0x30)
+    if end != len(pdu):
+        raise ValueError("Trailing fields in SNMP PDU")
 
     results = []
     voff = 0
     while voff < len(varbinds):
-        _, vb, voff = _parse_tlv(varbinds, voff)
-        oid_tag, oid_raw, inner = _parse_tlv(vb, 0)
-        val_tag, val_raw, _    = _parse_tlv(vb, inner)
+        vb, voff = _field(varbinds, voff, 0x30)
+        oid_raw, inner = _field(vb, 0, 0x06)
+        val_tag, val_raw, end = _parse_tlv(vb, inner)
+        if end != len(vb):
+            raise ValueError("Trailing fields in SNMP variable binding")
         results.append((_decode_oid(oid_raw), _decode_value(val_tag, val_raw)))
     return results
 
 
+def _exchange(sock, packet, peer, request_id, community, version, timeout):
+    sock.settimeout(timeout)
+    sock.sendto(packet, peer)
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise socket.timeout()
+        sock.settimeout(remaining)
+        data, source = sock.recvfrom(65535)
+        if source != peer:
+            continue
+        try:
+            return _parse_response(data, request_id, community, version)
+        except _UnrelatedResponse:
+            continue
+
+
 # ── Public API ────────────────────────────────────────────────────────────────
+
+def _validate_transport(port, timeout):
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError("Port must be from 1 to 65535")
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("Timeout must be a finite positive number")
 
 def snmp_get(host, community, oid, port=161, version=1, timeout=3):
     """
     SNMP GET a single OID.  Returns (value_str, error_str).
     version is 0 for SNMPv1 or 1 for SNMPv2c.
     """
-    req_id = os.getpid() & 0xFFFF
+    req_id = secrets.randbits(31)
     sock = None
     try:
+        _validate_transport(port, timeout)
         packet = _build_packet(0xA0, req_id, community, oid, version)
+        peer = (socket.gethostbyname(host), port)
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.settimeout(timeout)
-        sock.sendto(packet, (host, port))
-        data, _ = sock.recvfrom(65535)
-        results = _parse_response(data)
+        results = _exchange(sock, packet, peer, req_id, community, version, timeout)
+        if results and _oid_parts(results[0][0]) != _oid_parts(oid):
+            raise ValueError("SNMP response returned a different OID")
         return (results[0][1], None) if results else (None, "Empty response")
     except socket.timeout:
-        return None, f"Timeout — no response from {host}:{port}"
+        return None, f"Timeout: no matching response from {host}:{port}"
     except Exception as exc:
         return None, str(exc)
     finally:
@@ -245,37 +304,41 @@ def snmp_walk(host, community, base_oid, port=161, version=1,
 
     row_callback(oid_str, value_str, error_str) — error_str is None on success.
     """
-    req_id  = os.getpid() & 0xFFFF
+    req_id  = secrets.randbits(31)
     sock    = None
     try:
+        _validate_transport(port, timeout)
         base_parts = _oid_parts(base_oid)
         current_parts = base_parts
         current = '.'.join(map(str, base_parts))
+        peer = (socket.gethostbyname(host), port)
         while True:
-            req_id = (req_id + 1) & 0xFFFF
+            req_id = (req_id + 1) & 0x7FFFFFFF
             packet = _build_packet(0xA1, req_id, community, current, version)
             if sock is None:
                 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                sock.settimeout(timeout)
-            sock.sendto(packet, (host, port))
-            data, _ = sock.recvfrom(65535)
-            results = _parse_response(data)
+            results = _exchange(sock, packet, peer, req_id, community, version, timeout)
             if not results:
-                break
+                raise ValueError("Empty SNMP WALK response")
             oid_str, val_str = results[0]
             oid_parts = _oid_parts(oid_str)
             if oid_parts[:len(base_parts)] != base_parts:
                 break
             if val_str in ('(endOfMibView)', '(noSuchObject)', '(noSuchInstance)'):
                 break
-            if oid_parts <= current_parts:  # reject repeats and backwards cycles
-                break
+            if oid_parts <= current_parts:
+                raise ValueError("SNMP WALK returned a repeated or backwards OID")
             if row_callback:
                 row_callback(oid_str, val_str, None)
             current = oid_str
             current_parts = oid_parts
     except socket.timeout:
-        pass                            # normal end-of-walk
+        if row_callback:
+            row_callback(None, None, f"Timeout: WALK incomplete at {host}:{port}")
+    except _SnmpError as exc:
+        # SNMPv1 uses noSuchName for the end of the MIB.
+        if not (version == 0 and exc.status == 2) and row_callback:
+            row_callback(None, None, str(exc))
     except Exception as exc:
         if row_callback:
             row_callback(None, None, str(exc))

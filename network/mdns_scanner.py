@@ -1,4 +1,4 @@
-from scapy.all import sniff, DNS, IP, IPv6
+from scapy.all import sniff, DNS, IP, IPv6, conf, get_if_addr
 import re
 import socket
 import threading
@@ -66,29 +66,35 @@ def _dns_name(value):
     return strip_local(str(value)).casefold()
 
 
-def send_mdns_queries(queries):
+def send_mdns_queries(queries, iface=None):
+    address = get_if_addr(iface or conf.iface)
+    if not address or address == "0.0.0.0":
+        # Passive IPv6 discovery is still possible without an IPv4 address.
+        return
     for q in queries:
-        try:
-            qname = b""
-            for part in q.rstrip(".").split("."):
-                qname += bytes([len(part)]) + part.encode()
-            qname += b"\x00"
-            header = b"\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00"
-            question = qname + b"\x00\x0c\x00\x01"
-            packet = header + question
-            for _ in range(2):
-                sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        qname = b""
+        for part in q.rstrip(".").split("."):
+            label = part.encode()
+            qname += bytes([len(label)]) + label
+        qname += b"\x00"
+        header = b"\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00\x00"
+        question = qname + b"\x00\x0c\x00\x01"
+        packet = header + question
+        for _ in range(2):
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+                sock.settimeout(1)
+                sock.bind((address, 0))
+                sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF,
+                                socket.inet_aton(address))
                 sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 255)
                 sock.sendto(packet, (MDNS_ADDR, MDNS_PORT))
-                sock.close()
-        except Exception as e:
-            print(f"Send error for {q}: {e}")
 
 def scan_mdns(callback, timeout=30, iface=None, error_callback=None):
     devices = {}
     host_ip_map = {}
     srv_map = {}
     stopped = threading.Event()
+    query_errors = []
 
     queries = [
         "_airplay._tcp.local",
@@ -106,7 +112,11 @@ def scan_mdns(callback, timeout=30, iface=None, error_callback=None):
         for delay in (2, 10, 10):
             if stopped.wait(delay):
                 return
-            send_mdns_queries(queries)
+            try:
+                send_mdns_queries(queries, iface=iface)
+            except Exception as exc:
+                query_errors.append(exc)
+                return
 
     query_thread = threading.Thread(target=delayed_queries, daemon=True)
     query_thread.start()
@@ -127,7 +137,7 @@ def scan_mdns(callback, timeout=30, iface=None, error_callback=None):
 
     def handle_packet(pkt):
         try:
-            if not pkt.haslayer(DNS):
+            if not pkt.haslayer(DNS) or not pkt[DNS].qr:
                 return
             src_ip = None
             if pkt.haslayer(IP):
@@ -140,23 +150,28 @@ def scan_mdns(callback, timeout=30, iface=None, error_callback=None):
                     parse_rr_chain(getattr(dns, section))
                 except Exception:
                     pass
-            for rr in _iter_records(dns.an):
+            for rr in (rr for section in (dns.an, dns.ar, dns.ns)
+                       for rr in _iter_records(section)):
                 try:
                     if rr.type == 12:
                         raw = (rr.rdata.decode("utf-8", errors="ignore")
                                if isinstance(rr.rdata, bytes) else str(rr.rdata))
                         rrname = (rr.rrname.decode("utf-8", errors="ignore")
                                   if isinstance(rr.rrname, bytes) else str(rr.rrname))
-                        service_type = rrname.rstrip(".").replace(".local.", "").replace(".local", "")
+                        service_type = clean_service_type(rrname).casefold()
                         if service_type in ALWAYS_HIDDEN_SERVICE_TYPES:
                             continue
-                        friendly_raw = raw.replace(f".{rrname.rstrip('.')}", "").strip(".")
+                        suffix = "." + rrname.rstrip(".")
+                        instance_name = raw.rstrip(".")
+                        friendly_raw = (instance_name[:-len(suffix)]
+                                        if instance_name.casefold().endswith(suffix.casefold())
+                                        else instance_name)
                         if not friendly_raw:
                             friendly_raw = raw
                         friendly = clean_friendly_name(friendly_raw, service_type)
                         stype_display = clean_service_type(service_type)
                         instance = strip_local(raw)
-                        key = raw
+                        key = _dns_name(raw)
                         if key not in devices:
                             devices[key] = {
                                 "friendly": friendly,
@@ -187,7 +202,14 @@ def scan_mdns(callback, timeout=30, iface=None, error_callback=None):
         return
     finally:
         stopped.set()
+        if query_thread.ident is not None:
+            query_thread.join()
 
+    if query_errors:
+        if error_callback is None:
+            raise query_errors[0]
+        error_callback(f"mDNS queries failed: {query_errors[0]}")
+        return
     _resolve_ips(devices, host_ip_map, srv_map)
     callback(list(devices.values()))
 

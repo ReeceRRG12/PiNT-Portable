@@ -57,8 +57,10 @@ class SnmpTests(unittest.TestCase):
         for version in (0, 1):
             with self.subTest(version=version):
                 sock = Mock()
-                sock.recvfrom.return_value = (self.RESPONSE, ("192.0.2.1", 161))
-                with patch.object(snmp_query.socket, "socket", return_value=sock):
+                response = self.RESPONSE[:4] + bytes([version]) + self.RESPONSE[5:]
+                sock.recvfrom.return_value = (response, ("192.0.2.1", 161))
+                with patch.object(snmp_query.socket, "socket", return_value=sock), patch.object(
+                        snmp_query.secrets, "randbits", return_value=1):
                     self.assertEqual(snmp_query.snmp_get(
                         "192.0.2.1", "public", "1.3.6.1.2.1.1.1.0", version=version),
                         ("test", None))
@@ -70,10 +72,13 @@ class SnmpTests(unittest.TestCase):
         for version in (0, 1):
             with self.subTest(version=version):
                 sock = Mock()
+                response = self.RESPONSE[:4] + bytes([version]) + self.RESPONSE[5:]
+                end = snmp_query._build_packet(0xA2, 2, "public", "1.3.6.1.2.1.2", version)
                 sock.recvfrom.side_effect = [
-                    (self.RESPONSE, ("192.0.2.1", 161)), socket.timeout()]
+                    (response, ("192.0.2.1", 161)), (end, ("192.0.2.1", 161))]
                 rows = []
-                with patch.object(snmp_query.socket, "socket", return_value=sock):
+                with patch.object(snmp_query.socket, "socket", return_value=sock), patch.object(
+                        snmp_query.secrets, "randbits", return_value=0):
                     snmp_query.snmp_walk(
                         "192.0.2.1", "public", "1.3.6.1.2.1.1", version=version,
                         row_callback=lambda *row: rows.append(row))

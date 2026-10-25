@@ -9,11 +9,11 @@ from network import scanner, snmp_query
 from network.lldp_parser import parse_lldp
 
 
-def response(oid):
+def response(oid, request_id=1):
     varbind = snmp_query._ber_tlv(
         0x30, snmp_query._ber_oid(oid) + snmp_query._ber_str("value"))
     pdu = snmp_query._ber_tlv(
-        0xA2, snmp_query._ber_int(1) + snmp_query._ber_int(0) +
+        0xA2, snmp_query._ber_int(request_id) + snmp_query._ber_int(0) +
         snmp_query._ber_int(0) + snmp_query._ber_tlv(0x30, varbind))
     return snmp_query._ber_tlv(
         0x30, snmp_query._ber_int(1) + snmp_query._ber_str("public") + pdu)
@@ -23,10 +23,11 @@ class SnmpRegressions(unittest.TestCase):
     def walk(self, base, oids):
         sock = Mock()
         sock.recvfrom.side_effect = [
-            (response(oid), ("192.0.2.1", 161)) for oid in oids
-        ] + [socket.timeout()]
+            (response(oid, index), ("192.0.2.1", 161)) for index, oid in enumerate(oids, 1)
+        ] + [(response("1.3.7", len(oids) + 1), ("192.0.2.1", 161))]
         rows = []
-        with patch.object(snmp_query.socket, "socket", return_value=sock):
+        with patch.object(snmp_query.socket, "socket", return_value=sock), patch.object(
+                snmp_query.secrets, "randbits", return_value=0):
             snmp_query.snmp_walk("192.0.2.1", "public", base,
                                  row_callback=lambda *row: rows.append(row))
         sock.close.assert_called_once()
@@ -55,7 +56,8 @@ class SnmpRegressions(unittest.TestCase):
 
     def test_walk_stops_at_backwards_response(self):
         rows, sock = self.walk("1.3.6.1", ["1.3.6.1.9", "1.3.6.1.8", "1.3.6.1.9"])
-        self.assertEqual(rows, [("1.3.6.1.9", "value", None)])
+        self.assertEqual(rows[0], ("1.3.6.1.9", "value", None))
+        self.assertIn("backwards", rows[1][2])
         self.assertEqual(sock.sendto.call_count, 2)
 
     def test_walk_compares_numeric_arcs(self):

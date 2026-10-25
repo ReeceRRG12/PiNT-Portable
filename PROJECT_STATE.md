@@ -1,5 +1,53 @@
 # PiNT desktop refresh
 
+## Current task and checkpoint, 25 October 2026
+
+Goal: review the complete desktop codebase, fix confirmed stability defects and
+publish a stable release once the existing acceptance criteria are met.
+Deliverables: a recorded review, meaningful offline regressions, verified builds
+and the latest stable release. Preserve the current architecture and avoid
+live network scans, host permission changes and unrelated website work.
+
+Starting point: clean `codex/release-1.6-checkpoint` at `f832335`. The previous
+checkpoint records 70 offline tests and three published Beta 2 packages. Hardware
+acceptance and Developer ID signing/notarisation remain unverified. Reece has been
+asked for any subsequent evidence while the source review continues. Reece
+confirmed none had been completed, then explicitly directed that the new release
+become the latest stable release after these limitations were explained. This
+overrides the earlier requirement to retain prerelease status. Publish v1.6.0,
+disclose the remaining hardware/signing limits and never imply those checks passed.
+
+Stages: complete source and test review; reproduce and repair confirmed defects;
+verify tests and builds; publish v1.6.0 as the latest stable release.
+Work exceeding 30 minutes will continue in verified, resumable stages. Preserve
+10% in each available usage window. Initial weekly allowance: 28% remaining.
+
+### Verified source checkpoint
+
+- Reviewed all source modules, tests, CI workflows and packaging definitions.
+  Upstream main verified at `f8323358d5f16762558bb5f0636d6fde1d06034e`.
+- Repaired nine finding groups, recorded in `docs/stability-review-2026-10-25.md`.
+  Added 16 offline tests; 86 now run, with 85 passing and one Windows-only check
+  skipped locally. The new regressions reproduce failures against the old source.
+- Runtime imports, dependency consistency, Python 3.11 syntax parsing of 38 files
+  and whitespace checks passed. Isolated environment:
+  `/tmp/pint-review-20261025/bin/python` (Python 3.14.4).
+- Local arm64 packaging and strict signature integrity verification passed.
+  Real GUI smoke opened ten panels at 1240x820 and 1000x640, refreshed session
+  results and exercised the adapter callback without callback exceptions.
+- Real UDP loopback SNMP v1/v2c GET/WALK and TCP open/closed socket integration
+  passed; no external hosts contacted. No external scans or host privilege changes.
+- `security find-identity -v -p codesigning` reports zero valid identities.
+  Windows remains unsigned; Mac bundles use ad-hoc signing without notarisation.
+- Reece explicitly authorised pushing and making the release, and specified that
+  it must become the latest stable release. Version metadata and release notes
+  now target v1.6.0. The code is on `codex/stability-review-20261025`.
+
+Next action: verify the versioned source, commit and push to main without force,
+wait for Windows x64 and macOS arm64/x64 CI on that exact commit, verify downloaded
+packages, tag v1.6.0 and publish it with checksums as latest stable. Fast-forward the
+stable branch to the released source and record publication evidence here.
+
 ## Current maintenance task — 10 October 2026
 
 Requested outcome: pull the latest code, review it for bugs, and fix confirmed

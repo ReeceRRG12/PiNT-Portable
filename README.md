@@ -1,7 +1,7 @@
 # Pi Network Tools - PiNT Desktop 🍺  
 (formally PiNT-Portable & Port Identifier) 
 
-![Version](https://img.shields.io/badge/version-1.6%20Beta%202-orange)
+![Version](https://img.shields.io/badge/version-1.6.0-green)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
 ![Protocol](https://img.shields.io/badge/protocols-LLDP%20%7C%20CDP%20%7C%20mDNS%20%7C%20ARP%20%7C%20SNMP-green)
 [![Website](https://img.shields.io/badge/website-pinetworktools.com-blue)](https://pinetworktools.com)
@@ -41,15 +41,16 @@ A lightweight desktop network tool for field technicians, with Windows executabl
 
 Visit **[pinetworktools.com](https://pinetworktools.com)** for more info, screenshots and feature overview.
 
-Download [PiNT Desktop 1.6 Beta 2](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.6.0-beta.2):
+Download [PiNT Desktop 1.6.0](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.6.0):
 
-- Windows x64: `PiNT-1.6-beta.2-windows-x64.exe`
-- Mac with Apple Silicon: `PiNT-1.6-beta.2-macos-arm64.zip`
-- Mac with Intel: `PiNT-1.6-beta.2-macos-x64.zip`
+- Windows x64: `PiNT-1.6.0-windows-x64.exe`
+- Mac with Apple Silicon: `PiNT-1.6.0-macos-arm64.zip`
+- Mac with Intel: `PiNT-1.6.0-macos-x64.zip`
 
 No Python installation is required. Extract the Mac ZIP to access `PiNT.app`.
-Version 1.6 is a beta for testing; [v1.5 remains the stable release](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.5).
-The `stable` branch preserves the previous `main`; `main` contains the 1.6 update.
+Version 1.6.0 is the latest stable release. The previous stable release,
+[v1.5](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.5), remains available.
+The `stable` branch tracks the published stable source.
 
 ---
 
@@ -71,12 +72,26 @@ PiNT does not change capture permissions. Ordinary TCP/SNMP queries and reading 
 IP configuration do not require raw packet access. If access is missing, capture
 panels report a setup error rather than a misleading empty result.
 
-The Windows beta executable is unsigned. Mac beta builds are ad-hoc signed,
+The Windows executable is unsigned. Mac builds are ad-hoc signed,
 **not** Apple Developer ID signed or notarized, so operating-system security
 warnings or launch restrictions may apply. CI builds Windows x64, Apple Silicon
 and Intel packages and runs offline tests. Physical network capture acceptance
-testing and Apple distribution signing/notarization remain outstanding before
-promoting macOS support to a stable release.
+testing and Apple distribution signing/notarisation remain outstanding. Version
+1.6.0 was approved for stable publication with these limitations disclosed.
+
+## What's new in 1.6.0
+
+- Validate SNMP replies against the host, request, version, community and OID;
+  report incomplete walks and preserve partial results with a warning.
+- Send mDNS queries through the selected adapter, close sockets on failure,
+  report query errors and handle service records across DNS response sections.
+- Refresh automatically detected ARP subnets when changing adapters and prevent
+  stale monitor callbacks from restarting old polling loops.
+- Report TCP socket failures, validate timeout/port inputs, protect CSV exports
+  from spreadsheet formula interpretation and fix Unicode table sorting.
+- Add 16 offline regressions. See the
+  [review and verification record](docs/stability-review-2026-10-25.md) and
+  [release notes](docs/release-notes-1.6.0.md) for evidence and limitations.
 
 ## What's new in 1.6 Beta 2
 
@@ -221,8 +236,9 @@ PiNT-Portable/
 | v1.2    | ARP Scanner, Port Scanner and SNMP Query tabs; dependency-free SNMP v1/v2c engine; unified cyan icon tinting |
 | v1.3    | Internal code refactor: centralised theme tokens, shared widget helpers in `gui/widgets.py`, scanners grouped into a `network/` package |
 | v1.4    | ARP tab XLSX export for PiNT Live: flat IP / MAC / Hostname workbook in the schema PiNT Live's *Load ARP List…* sidebar consumes |
-| **v1.5**| **Stable** - mDNS IP read directly from packet source address; removes active resolve step and Resolve IPs button; adds GitHub Actions Windows EXE build |
-| **v1.6 Beta 2** | **Current beta** - protocol, DHCP, adapter, TCP scan and export bug fixes; 30 new regression tests |
+| **v1.6.0** | **Latest stable**: SNMP response validation, mDNS adapter selection, monitor lifecycle, CSV export and scan failure fixes; 16 new regression tests |
+| v1.5 | Previous stable: mDNS IP read directly from packet source address; removes active resolve step and adds GitHub Actions Windows EXE build |
+| v1.6 Beta 2 | Previous beta: protocol, DHCP, adapter, TCP scan and export bug fixes; 30 new regression tests |
 | v1.6 Beta 1 | Previous beta - refreshed desktop UI, native macOS packages for Apple Silicon and Intel, Windows adapter improvements, saved settings, and CDP/SNMP/mDNS fixes |
 | Future  | Integrated iPerf3 tester |
 
@@ -261,7 +277,8 @@ PiNT-Portable/
 - [x] **v1.5** - mDNS IP detection now passive: sender's unicast IP is read directly from the IP layer of each mDNS response packet (`pkt[IP].src`), removing the need for active queries, hostname resolution chains, or the separate Resolve IPs button; GitHub Actions workflow added for automated Windows EXE builds
 - [ ] **Future** - Integrated iPerf3 tester
 - [x] **v1.6 Beta 1** - refreshed desktop UI, native macOS packages, platform-aware adapter details, saved settings, and CDP/SNMP/mDNS fixes
-- [ ] **Before macOS stable** - physical-network acceptance testing and Apple distribution signing/notarization
+- [x] **v1.6.0**: stability review and repairs; stable publication approved with the documented platform limitations
+- [ ] **Further platform acceptance**: physical network testing and Apple distribution signing/notarisation
 
 ---
 

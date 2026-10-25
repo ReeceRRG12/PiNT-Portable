@@ -1,4 +1,5 @@
 import socket
+import math
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # ── Port presets ──────────────────────────────────────────────────────────────
@@ -91,6 +92,8 @@ def scan_ports(host, ports, timeout=1.0,
     done_callback(results: list[dict]) — called from the background thread
     when the scan finishes.  Each dict: {"port": int, "service": str}.
     """
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("Timeout must be a finite positive number")
     open_ports = []
     total      = len(ports)
     completed  = 0
@@ -99,13 +102,10 @@ def scan_ports(host, ports, timeout=1.0,
     address = socket.gethostbyname(host) if total else host
 
     def _check(port):
-        try:
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-                sock.settimeout(timeout)
-                result = sock.connect_ex((address, port))
-            return port if result == 0 else None
-        except Exception:
-            return None
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(timeout)
+            result = sock.connect_ex((address, port))
+        return port if result == 0 else None
 
     with ThreadPoolExecutor(max_workers=min(200, len(ports) or 1)) as ex:
         futures = {ex.submit(_check, p): p for p in ports}

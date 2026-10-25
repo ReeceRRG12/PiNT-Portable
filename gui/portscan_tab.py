@@ -1,5 +1,6 @@
 import tkinter as tk
 import threading
+import math
 
 import customtkinter as ctk
 from gui import theme, widgets
@@ -157,9 +158,13 @@ class PortScanTab:
             ports = PRESET_PORTS[preset]
 
         try:
-            timeout = max(0.1, float(self._timeout_var.get()))
+            timeout = float(self._timeout_var.get())
+            if not math.isfinite(timeout) or not 0.1 <= timeout <= 30:
+                raise ValueError
         except ValueError:
-            timeout = 1.0
+            self._status.configure(text="Enter a timeout from 0.1 to 30 seconds",
+                                   text_color=theme.ERROR)
+            return
 
         self._scan_btn.configure(state="disabled")
         self._copy_btn.configure(state="disabled")
