@@ -2,6 +2,7 @@
 # End users run the bundled Windows EXE or macOS app
 
 customtkinter>=5.2.0
+certifi>=2024.7.4
 Pillow>=9.0.0
 scapy>=2.5.0
 psutil>=5.9.0

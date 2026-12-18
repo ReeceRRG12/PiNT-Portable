@@ -1,6 +1,45 @@
 # PiNT desktop refresh
 
-## Current task and checkpoint, 25 October 2026
+## Current task, 18 December 2026
+
+Prepare PiNT Desktop 1.7.0 in this worktree. Add a manual stable release check
+in About, opt-in launch checks, release notes and confirmed downloads for the
+three existing packages. Provide a reusable prompt for other apps. Success
+means offline tests, responsive UI, the correct package and digest verified
+before saving, and a local packaging check. Preserve settings and sessions.
+Keep installation manual. No publishing, platform signing changes, scans or
+changes to other apps. Start from verified main `d35b02e` on
+`codex/desktop-1.7-updates`. The published 1.6.0 assets have SHA-256 digests
+in the public release API.
+
+### 1.7.0 implementation checkpoint, 18 December 2026
+
+- Local implementation complete. About and Settings support update checks,
+  with launch checks off by default. Select a local folder to confirm a
+  download. Matching, verification, cancellation and installation guidance
+  are in `updater.py` and `gui/updates.py`. See the [release notes](docs/release-notes-1.7.0.md)
+  and [reusable prompt](docs/reusable-update-prompt.md).
+- Local tests on macOS arm64 with Python 3.14.4 ran 110 cases. 109 passed and
+  the Windows PowerShell parser test was skipped. Dependency checks and Python
+  3.11 syntax checks passed. Real GUI smoke tested About and Settings at
+  1240x820 and 1000x640, plus compact layouts. Simulated responses covered
+  offline failure, offer, retry, successful download, cancellation and quit
+  mid-transfer. Both cancellation paths left the temporary destination empty.
+- The public API matched all three 1.6.0 packages. The updater rejected a
+  downgrade and, simulating 1.5.0, fetched the published arm64 ZIP into a
+  temporary directory. Its size, SHA-256 and quarantine attribute were checked.
+  The downloaded package was discarded without execution.
+- The local PyInstaller build is in `dist/PiNT-1.7.0-macos-arm64.zip` (ignored).
+  ZIP integrity, extracted bundle version, certificate data and strict ad-hoc
+  signature verification passed. The extracted app ran for eight seconds
+  without a startup exception. Separate GUI checks used the source.
+- No tag, push or publication. If release work is authorised, next run the
+  Windows x64 and both macOS CI jobs on the final commit, verify downloads on
+  the target platforms and use the exact versioned asset names in the README.
+  Windows and Intel Mac builds were not run locally. Publisher signing and
+  notarisation remain outstanding. Automatic installation stays out of scope.
+
+## Previous task and checkpoint, 25 October 2026
 
 Goal: review the complete desktop codebase, fix confirmed stability defects and
 publish a stable release once the existing acceptance criteria are met.

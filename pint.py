@@ -7,7 +7,9 @@ import customtkinter as ctk
 
 from session import SessionManager
 from app_settings import AppSettings
+from updater import APP_VERSION
 from gui import theme
+from gui.updates import UpdateControl
 from gui.interface_picker import InterfacePicker, get_iface_display
 from gui.port_tab     import PortTab
 from gui.mdns_tab     import MdnsTab
@@ -122,7 +124,7 @@ class PiNTApp:
         ctk.CTkFrame(footer, fg_color=theme.DIVIDER, height=1, corner_radius=0).pack(fill="x", pady=(0, 10))
         self._nav_btn(footer, "settings", self._icons["settings"], "Settings")
         self._nav_btn(footer, "about", self._icons["about"], "About")
-        ctk.CTkLabel(footer, text="PiNT Desktop  /  v1.6.0", text_color=theme.FG_HINT,
+        ctk.CTkLabel(footer, text=f"PiNT Desktop  /  v{APP_VERSION}", text_color=theme.FG_HINT,
                      font=theme.font(12), anchor="w").pack(fill="x", padx=12, pady=(10, 0))
 
         # Navigation remains reachable on shorter laptop screens.
@@ -252,12 +254,12 @@ class PiNTApp:
         import webbrowser
 
         frame = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=0)
-        frame.place(relx=0.5, rely=0.46, anchor="center")
+        frame.place(relx=0.5, rely=0.5, anchor="center")
 
         try:
             from PIL import Image
             about_logo = Image.open(os.path.join(_base_path(), "PiNT_InAppLogo.png"))
-            w = 260
+            w = 232
             h = int(about_logo.height * (w / about_logo.width))
             about_img = ctk.CTkImage(light_image=about_logo, dark_image=about_logo,
                                      size=(w, h))
@@ -270,12 +272,13 @@ class PiNTApp:
                      fg_color="transparent", text_color=theme.ACCENT,
                      font=ctk.CTkFont("Arial", 16, weight="bold")).pack()
 
-        ctk.CTkLabel(frame, text="Version 1.6.0",
+        ctk.CTkLabel(frame, text=f"Version {APP_VERSION}",
                      fg_color="transparent", text_color=theme.FG_DIM,
                      font=ctk.CTkFont("Arial", 12)).pack(pady=(3, 0))
+        self._updates = UpdateControl(frame, self.root, self._state.settings)
 
         ctk.CTkFrame(frame, fg_color=theme.DIVIDER, height=2,
-                     corner_radius=0).pack(fill="x", padx=20, pady=14)
+                     corner_radius=0).pack(fill="x", padx=20, pady=9)
 
         ctk.CTkLabel(frame,
                      text="A lightweight tool for field technicians to identify\n"
@@ -284,7 +287,7 @@ class PiNTApp:
                      font=ctk.CTkFont("Arial", 13), justify="center").pack()
 
         ctk.CTkFrame(frame, fg_color=theme.DIVIDER, height=2,
-                     corner_radius=0).pack(fill="x", padx=20, pady=14)
+                     corner_radius=0).pack(fill="x", padx=20, pady=9)
 
         ctk.CTkLabel(frame, text="Built by Reece Rainer",
                      fg_color="transparent", text_color=theme.FG_DIM,

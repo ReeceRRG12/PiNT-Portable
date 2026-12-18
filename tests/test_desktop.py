@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 
 from app_settings import AppSettings
 from gui.desktop import launch_terminal, management_address
+from gui.settings_tab import SettingsTab
 from network.scanner import scan
 from network.arp_scanner import scan_arp
 
@@ -16,12 +17,39 @@ class SettingsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "PiNT" / "settings.json"
             settings = AppSettings(path)
+            self.assertFalse(settings.check_updates_on_startup)
             settings.port_timeout = 45
             settings.monitor_poll_ms = 5000
             settings.save()
             restored = AppSettings(path)
             self.assertEqual(restored.port_timeout, 45)
             self.assertEqual(restored.monitor_poll_ms, 5000)
+
+    def test_apply_settings_saves_and_revokes_startup_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            path.write_text(json.dumps({"version": 1, "port_timeout": 40}))
+            settings = AppSettings(path)
+            self.assertFalse(settings.check_updates_on_startup)
+            self.assertEqual(settings.port_timeout, 40)
+            tab = SettingsTab.__new__(SettingsTab)
+            tab._state = SimpleNamespace(settings=settings)
+            tab._feedback, tab._root = Mock(), Mock()
+            tab._port_var = Mock(get=Mock(return_value=40))
+            tab._mdns_var = Mock(get=Mock(return_value=30))
+            tab._poll_var = Mock(get=Mock(return_value=2))
+            for enabled in (True, False):
+                tab._updates_var = Mock(get=Mock(return_value=enabled))
+                tab._apply()
+                self.assertIs(AppSettings(path).check_updates_on_startup, enabled)
+
+    def test_startup_check_requires_explicit_boolean_opt_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            for value in (1, "true", "false", None, [True], {"enabled": True}):
+                with self.subTest(value=value):
+                    path.write_text(json.dumps({"check_updates_on_startup": value}))
+                    self.assertFalse(AppSettings(path).check_updates_on_startup)
 
     def test_corrupt_and_invalid_preferences_use_defaults(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -32,6 +60,7 @@ class SettingsTests(unittest.TestCase):
                 settings = AppSettings(path)
                 self.assertEqual(settings.port_timeout, 30)
                 self.assertEqual(settings.mdns_timeout, 30)
+                self.assertFalse(settings.check_updates_on_startup)
 
 
 class TerminalTests(unittest.TestCase):

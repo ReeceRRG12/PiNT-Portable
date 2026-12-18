@@ -1,7 +1,7 @@
 # Pi Network Tools - PiNT Desktop 🍺  
 (formally PiNT-Portable & Port Identifier) 
 
-![Version](https://img.shields.io/badge/version-1.6.0-green)
+![Source version](https://img.shields.io/badge/source-1.7.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
 ![Protocol](https://img.shields.io/badge/protocols-LLDP%20%7C%20CDP%20%7C%20mDNS%20%7C%20ARP%20%7C%20SNMP-green)
 [![Website](https://img.shields.io/badge/website-pinetworktools.com-blue)](https://pinetworktools.com)
@@ -33,6 +33,7 @@ A lightweight desktop network tool for field technicians, with Windows executabl
 - **Readable desktop UI:** grouped navigation, clear result cards, sortable tables, brighter labels, and window sizing that respects display height and native DPI
 - **Capture setup guidance:** opens the official Npcap download page when needed on Windows
 - **Saved preferences:** scan timeouts and monitor interval persist across launches
+- **Software updates (1.7.0 source)** Check for stable releases in About and download a verified package for your device.
 - **Desktop bundles:** Windows `.exe` and macOS `.app`; Python is included
 
 ---
@@ -51,6 +52,31 @@ No Python installation is required. Extract the Mac ZIP to access `PiNT.app`.
 Version 1.6.0 is the latest stable release. The previous stable release,
 [v1.5](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.5), remains available.
 The `stable` branch tracks the published stable source.
+
+### Updating PiNT
+
+The [1.7.0 source](docs/release-notes-1.7.0.md) adds in-app updates. Earlier
+versions need one manual upgrade to a build containing this feature.
+
+1. In **About PiNT**, choose **Check for updates**. PiNT checks the latest
+   stable GitHub release in the background and shows the release notes if a
+   newer version is available.
+2. Select **Download update** and choose a local folder, or select **Not now**.
+   PiNT checks the package size and SHA-256 against the release metadata before
+   saving the file. It leaves existing files alone. You can cancel during transfer.
+3. Export any scan results you need and quit PiNT when ready. On Windows, use
+   the new EXE in place of the old one. On Mac, extract the ZIP and replace
+   `PiNT.app`. Saved preferences are kept. Installation and restart stay manual.
+
+For automatic checks, tick **Check GitHub for stable updates when PiNT starts**
+under **Settings** and select **Apply Settings**. This is off by default.
+Launch checks stay quiet offline or when no update is available. Only the
+version check runs automatically. PiNT sends no scan results, adapter details
+or credentials to GitHub. Checks use the system internet connection.
+
+If a download cannot be verified, PiNT discards it. Use a local Downloads
+folder if a removable drive cannot preserve internet download information.
+The SHA-256 check detects corruption. Publisher signing remains a separate step.
 
 ---
 
@@ -132,7 +158,8 @@ Preferences are written only when Apply Settings is pressed, to
 python -m unittest discover -s tests -v
 ```
 
-Tests use packet fixtures and mocked sockets; they do not scan your network.
+Tests use packet fixtures, mocked sockets and simulated GitHub responses.
+They do not scan your network or download releases.
 
 Build on the target operating system:
 
@@ -152,6 +179,12 @@ and transfer the verified app as a ZIP preserving symlinks.
 macOS builders can supply `PINT_CODESIGN_IDENTITY` for their Apple Developer ID;
 notarization is a separate release step. Build jobs produce artifacts on pull
 requests and pushes to main; these are not automatically published releases.
+For each stable release, keep the version in `updater.py`, `version_info.txt`
+and `pint-macos.spec` in sync. Use tag `vX.Y.Z` and upload
+`PiNT-X.Y.Z-windows-x64.exe`, `PiNT-X.Y.Z-macos-arm64.zip` and
+`PiNT-X.Y.Z-macos-x64.zip`. Confirm GitHub reports each asset as uploaded
+with a size and SHA-256 digest. The updater requires those fields and the
+exact package names. Retain `SHA256SUMS.txt` for manual checks.
 See [PROJECT_STATE.md](PROJECT_STATE.md) for this implementation's verified status
 and remaining acceptance checks.
 
@@ -165,6 +198,7 @@ PiNT-Portable/
 ├── pint.spec             # Windows PyInstaller build spec
 ├── pint-macos.spec       # macOS app build spec
 ├── app_settings.py       # Persistent user preferences
+├── updater.py            # Stable release checks and verified downloads
 ├── tests/                # Offline regression tests
 ├── session.py            # Session state manager (cross-cutting)
 ├── exporter.py           # XLS export logic (cross-cutting)
@@ -210,6 +244,7 @@ PiNT-Portable/
     ├── portscan_tab.py       # Port Scanner tab
     ├── snmp_tab.py           # SNMP Query tab
     ├── export_tab.py         # Session export tab
+    ├── updates.py            # Update controls and download progress
     └── settings_tab.py       # Settings panel
 ```
 
@@ -236,6 +271,7 @@ PiNT-Portable/
 | v1.2    | ARP Scanner, Port Scanner and SNMP Query tabs; dependency-free SNMP v1/v2c engine; unified cyan icon tinting |
 | v1.3    | Internal code refactor: centralised theme tokens, shared widget helpers in `gui/widgets.py`, scanners grouped into a `network/` package |
 | v1.4    | ARP tab XLSX export for PiNT Live: flat IP / MAC / Hostname workbook in the schema PiNT Live's *Load ARP List…* sidebar consumes |
+| v1.7.0 | In development. In-app stable release checks and verified downloads |
 | **v1.6.0** | **Latest stable**: SNMP response validation, mDNS adapter selection, monitor lifecycle, CSV export and scan failure fixes; 16 new regression tests |
 | v1.5 | Previous stable: mDNS IP read directly from packet source address; removes active resolve step and adds GitHub Actions Windows EXE build |
 | v1.6 Beta 2 | Previous beta: protocol, DHCP, adapter, TCP scan and export bug fixes; 30 new regression tests |
@@ -278,6 +314,7 @@ PiNT-Portable/
 - [ ] **Future** - Integrated iPerf3 tester
 - [x] **v1.6 Beta 1** - refreshed desktop UI, native macOS packages, platform-aware adapter details, saved settings, and CDP/SNMP/mDNS fixes
 - [x] **v1.6.0**: stability review and repairs; stable publication approved with the documented platform limitations
+- [x] **v1.7.0 source** adds manual and opt-in launch checks, release notes and verified downloads
 - [ ] **Further platform acceptance**: physical network testing and Apple distribution signing/notarisation
 
 ---
