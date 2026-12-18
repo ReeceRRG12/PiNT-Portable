@@ -14,6 +14,13 @@ If you use PiNT on an isolated network, you can keep using it offline.
   checks the file size and SHA-256 against GitHub's release metadata. An
   existing file with the same name is left untouched.
 
+## Downloads
+
+- Windows x64 uses `PiNT-1.7.0-windows-x64.exe`.
+- Apple Silicon uses `PiNT-1.7.0-macos-arm64.zip`.
+- Intel Mac uses `PiNT-1.7.0-macos-x64.zip`.
+- `SHA256SUMS.txt` lists checksums for all three packages.
+
 ## Installing an update
 
 If you're running 1.6.0 or earlier, install 1.7.0 manually once to get the
@@ -26,4 +33,5 @@ confirm. Export any scan results you want to keep and quit when ready.
 Saved settings carry over. PiNT never launches the download or restarts for
 you. Windows builds are unsigned. Mac builds are ad-hoc signed and have no
 Apple Developer ID signature or notarisation. Your operating system may
-display a warning or limit launch.
+display a warning or limit launch. Physical network capture and clean-system
+capture setup remain unverified.

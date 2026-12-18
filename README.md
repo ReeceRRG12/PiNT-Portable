@@ -33,7 +33,7 @@ A lightweight desktop network tool for field technicians, with Windows executabl
 - **Readable desktop UI:** grouped navigation, clear result cards, sortable tables, brighter labels, and window sizing that respects display height and native DPI
 - **Capture setup guidance:** opens the official Npcap download page when needed on Windows
 - **Saved preferences:** scan timeouts and monitor interval persist across launches
-- **Software updates (1.7.0 source)** Check for stable releases in About and download a verified package for your device.
+- **Software updates** in About let you check for stable releases and download a verified package for your device.
 - **Desktop bundles:** Windows `.exe` and macOS `.app`; Python is included
 
 ---
@@ -42,21 +42,21 @@ A lightweight desktop network tool for field technicians, with Windows executabl
 
 Visit **[pinetworktools.com](https://pinetworktools.com)** for more info, screenshots and feature overview.
 
-Download [PiNT Desktop 1.6.0](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.6.0):
+Download the [latest stable release of PiNT Desktop](https://github.com/ReeceRRG12/PiNT-Portable/releases/latest).
+Choose the file ending in the suffix for your device.
 
-- Windows x64: `PiNT-1.6.0-windows-x64.exe`
-- Mac with Apple Silicon: `PiNT-1.6.0-macos-arm64.zip`
-- Mac with Intel: `PiNT-1.6.0-macos-x64.zip`
+- Windows x64 uses `-windows-x64.exe`
+- Mac with Apple Silicon uses `-macos-arm64.zip`
+- Mac with Intel uses `-macos-x64.zip`
 
 No Python installation is required. Extract the Mac ZIP to access `PiNT.app`.
-Version 1.6.0 is the latest stable release. The previous stable release,
-[v1.5](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.5), remains available.
+You can also download [v1.6.0](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.6.0).
 The `stable` branch tracks the published stable source.
 
 ### Updating PiNT
 
-The [1.7.0 source](docs/release-notes-1.7.0.md) adds in-app updates. Earlier
-versions need one manual upgrade to a build containing this feature.
+[PiNT 1.7.0](docs/release-notes-1.7.0.md) adds in-app updates. If you use
+1.6.0 or earlier, install 1.7.0 manually once to get the new controls.
 
 1. In **About PiNT**, choose **Check for updates**. PiNT checks the latest
    stable GitHub release in the background and shows the release notes if a
@@ -102,8 +102,7 @@ The Windows executable is unsigned. Mac builds are ad-hoc signed,
 **not** Apple Developer ID signed or notarized, so operating-system security
 warnings or launch restrictions may apply. CI builds Windows x64, Apple Silicon
 and Intel packages and runs offline tests. Physical network capture acceptance
-testing and Apple distribution signing/notarisation remain outstanding. Version
-1.6.0 was approved for stable publication with these limitations disclosed.
+testing and Apple distribution signing/notarisation remain outstanding.
 
 ## What's new in 1.6.0
 
@@ -271,8 +270,8 @@ PiNT-Portable/
 | v1.2    | ARP Scanner, Port Scanner and SNMP Query tabs; dependency-free SNMP v1/v2c engine; unified cyan icon tinting |
 | v1.3    | Internal code refactor: centralised theme tokens, shared widget helpers in `gui/widgets.py`, scanners grouped into a `network/` package |
 | v1.4    | ARP tab XLSX export for PiNT Live: flat IP / MAC / Hostname workbook in the schema PiNT Live's *Load ARP List…* sidebar consumes |
-| v1.7.0 | In development. In-app stable release checks and verified downloads |
-| **v1.6.0** | **Latest stable**: SNMP response validation, mDNS adapter selection, monitor lifecycle, CSV export and scan failure fixes; 16 new regression tests |
+| **v1.7.0** | In-app stable release checks and verified downloads |
+| v1.6.0 | SNMP response validation, mDNS adapter selection, monitor lifecycle, CSV export and scan failure fixes; 16 new regression tests |
 | v1.5 | Previous stable: mDNS IP read directly from packet source address; removes active resolve step and adds GitHub Actions Windows EXE build |
 | v1.6 Beta 2 | Previous beta: protocol, DHCP, adapter, TCP scan and export bug fixes; 30 new regression tests |
 | v1.6 Beta 1 | Previous beta - refreshed desktop UI, native macOS packages for Apple Silicon and Intel, Windows adapter improvements, saved settings, and CDP/SNMP/mDNS fixes |
@@ -314,7 +313,7 @@ PiNT-Portable/
 - [ ] **Future** - Integrated iPerf3 tester
 - [x] **v1.6 Beta 1** - refreshed desktop UI, native macOS packages, platform-aware adapter details, saved settings, and CDP/SNMP/mDNS fixes
 - [x] **v1.6.0**: stability review and repairs; stable publication approved with the documented platform limitations
-- [x] **v1.7.0 source** adds manual and opt-in launch checks, release notes and verified downloads
+- [x] **v1.7.0** adds manual and opt-in launch checks, release notes and verified downloads
 - [ ] **Further platform acceptance**: physical network testing and Apple distribution signing/notarisation
 
 ---

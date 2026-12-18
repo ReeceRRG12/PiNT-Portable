@@ -2,6 +2,14 @@
 
 ## Current task, 18 December 2026
 
+Reece authorised pushing 1.7.0 to GitHub and publishing it as the latest
+stable release once all release checks pass. Run both workflows on the exact
+release commit, check all three packages and compare the uploaded files to
+the verified originals before publication. Keep the signing and physical
+capture limitations visible. The earlier local-only scope below is superseded.
+
+### Implementation brief
+
 Prepare PiNT Desktop 1.7.0 in this worktree. Add a manual stable release check
 in About, opt-in launch checks, release notes and confirmed downloads for the
 three existing packages. Provide a reusable prompt for other apps. Success
