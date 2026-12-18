@@ -1,12 +1,40 @@
 # PiNT desktop refresh
 
-## Current task, 18 December 2026
+## Release checkpoint, 18 December 2026
 
 Reece authorised pushing 1.7.0 to GitHub and publishing it as the latest
-stable release once all release checks pass. Run both workflows on the exact
-release commit, check all three packages and compare the uploaded files to
-the verified originals before publication. Keep the signing and physical
-capture limitations visible. The earlier local-only scope below is superseded.
+stable release once the release checks passed. This superseded the earlier
+local-only scope. The release is complete.
+
+- [PiNT Desktop 1.7.0](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.7.0)
+  was published on 18 December 2026 at 13:00:12 UTC. GitHub's public latest
+  release API returned ID `487898651` with draft and prerelease both false.
+- The annotated tag `v1.7.0` and `stable` point to
+  [08d48c8](https://github.com/ReeceRRG12/PiNT-Portable/commit/08d48c834dc456c63ce093367c14ca274b7c2b22).
+  Both workflows passed on that commit. [Windows x64](https://github.com/ReeceRRG12/PiNT-Portable/actions/runs/50299954472)
+  passed 110 tests. [Intel and Apple Silicon Macs](https://github.com/ReeceRRG12/PiNT-Portable/actions/runs/50299954549)
+  each passed 109 with one Windows-only PowerShell test skipped. All jobs
+  passed imports and packaging. Both Mac jobs passed signature checks.
+- All three downloaded CI archives matched their Actions SHA-256 digests.
+  The Windows EXE is x64 with fixed file and product versions 1.7.0.0,
+  product string 1.7.0 and prerelease flag clear. Both Mac ZIPs passed
+  integrity checks. Each extracted bundle reported 1.7.0, passed strict
+  signature verification and contained 80 Mach-O files of the expected
+  architecture. Each package contained the updater and TLS certificate data.
+- The two Mac apps started without a launch exception on Apple Silicon,
+  using Rosetta for Intel. The Windows EXE was inspected without launching
+  it. Windows remains unsigned and Mac signing is ad-hoc. Apple Developer ID
+  signing, notarisation and physical network capture acceptance remain open.
+- The three versioned packages and [SHA256SUMS.txt](https://github.com/ReeceRRG12/PiNT-Portable/releases/download/v1.7.0/SHA256SUMS.txt)
+  were downloaded from the draft and compared byte for byte before publication.
+  After publication the unauthenticated updater detected no update at 1.7.0.
+  Simulating an older installed version on the Mac, it selected and downloaded
+  all three public packages. Every file and the public manifest matched the
+  verified originals. These CI builds supersede the earlier local test build.
+
+No release action remains. For future maintenance start from current main,
+which includes this documentation-only checkpoint after the release tag.
+Keep the versioned package naming and integrity data required by 1.7.0.
 
 ### Implementation brief
 
