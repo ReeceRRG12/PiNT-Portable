@@ -1,5 +1,30 @@
 # PiNT desktop refresh
 
+## Desktop 1.7.1 release checkpoint, 19 December 2026
+
+Reece requested publication of the reviewed artwork. [PiNT Desktop 1.7.1](https://github.com/ReeceRRG12/PiNT-Portable/releases/tag/v1.7.1)
+went live as the latest stable release at 06:11:27 UTC (ID `488830465`).
+The annotated tag `v1.7.1` and `stable` point to [fa16b09](https://github.com/ReeceRRG12/PiNT-Portable/commit/fa16b092ac7124914c2a2c25ee45d5bac88ed8b3).
+Changes cover the application and About artwork, version metadata and
+[release documentation](docs/release-notes-1.7.1.md).
+
+- [Windows x64](https://github.com/ReeceRRG12/PiNT-Portable/actions/runs/50452546957) passed all 110 tests.
+  Both [Mac builds](https://github.com/ReeceRRG12/PiNT-Portable/actions/runs/50452546941) passed 109 with one Windows-only skip.
+- Verified all three Actions digests, 1.7.1 version resources, updater and
+  certificate data. All ten embedded Windows icon frames matched the ICO.
+  Both Mac apps contained the approved icon and About artwork, passed ZIP and
+  strict signature checks, had 80 Mach-O files of the expected architecture
+  and started on Apple Silicon, using Rosetta for Intel.
+- Compared all draft and public files byte for byte with the verified packages
+  and checksum list. The public updater selected each correct download from
+  1.7.0 and offered no further update to 1.7.1.
+- The Windows EXE was inspected without launching it. Windows is unsigned.
+  Mac signing remains ad hoc. No changes to signing, notarisation or network
+  capture testing.
+
+Release complete. Start future work from current main, which includes this
+checkpoint after the release commit.
+
 ## Release checkpoint, 18 December 2026
 
 Reece authorised pushing 1.7.0 to GitHub and publishing it as the latest
