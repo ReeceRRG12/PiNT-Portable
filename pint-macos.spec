@@ -26,9 +26,9 @@ app = BUNDLE(
     coll, name='PiNT.app', icon='logo.png', bundle_identifier='com.pinetworktools.pint',
     info_plist={
         'CFBundleDisplayName': 'PiNT',
-        'CFBundleShortVersionString': '1.7.0',
-        'CFBundleVersion': '1.7.0',
-        'CFBundleGetInfoString': 'PiNT Desktop 1.7.0',
+        'CFBundleShortVersionString': '1.7.1',
+        'CFBundleVersion': '1.7.1',
+        'CFBundleGetInfoString': 'PiNT Desktop 1.7.1',
         'NSHighResolutionCapable': True,
         'NSLocalNetworkUsageDescription':
             'PiNT discovers switches and devices on the network you select.',

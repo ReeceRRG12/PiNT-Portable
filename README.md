@@ -1,7 +1,7 @@
 # Pi Network Tools - PiNT Desktop 🍺  
 (formally PiNT-Portable & Port Identifier) 
 
-![Source version](https://img.shields.io/badge/source-1.7.0-blue)
+![Source version](https://img.shields.io/badge/source-1.7.1-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey)
 ![Protocol](https://img.shields.io/badge/protocols-LLDP%20%7C%20CDP%20%7C%20mDNS%20%7C%20ARP%20%7C%20SNMP-green)
 [![Website](https://img.shields.io/badge/website-pinetworktools.com-blue)](https://pinetworktools.com)
@@ -55,8 +55,8 @@ The `stable` branch tracks the published stable source.
 
 ### Updating PiNT
 
-[PiNT 1.7.0](docs/release-notes-1.7.0.md) adds in-app updates. If you use
-1.6.0 or earlier, install 1.7.0 manually once to get the new controls.
+[PiNT 1.7.1](docs/release-notes-1.7.1.md) refreshes the app icon and About artwork.
+If you use 1.6.0 or earlier, install the latest release manually once to get in-app updates.
 
 1. In **About PiNT**, choose **Check for updates**. PiNT checks the latest
    stable GitHub release in the background and shows the release notes if a
@@ -205,7 +205,7 @@ PiNT-Portable/
 ├── requirements.txt
 ├── logo.png              # Taskbar / window icon
 ├── logo.ico
-├── PiNT_InAppLogo.png    # Branded in-app sidebar logo
+├── PiNT_InAppLogo.png    # About PiNT logo
 ├── icons/                # Sidebar navigation icons (PNG, 24x24)
 │   ├── PortID.png
 │   ├── mDNS.png
@@ -270,6 +270,7 @@ PiNT-Portable/
 | v1.2    | ARP Scanner, Port Scanner and SNMP Query tabs; dependency-free SNMP v1/v2c engine; unified cyan icon tinting |
 | v1.3    | Internal code refactor: centralised theme tokens, shared widget helpers in `gui/widgets.py`, scanners grouped into a `network/` package |
 | v1.4    | ARP tab XLSX export for PiNT Live: flat IP / MAC / Hostname workbook in the schema PiNT Live's *Load ARP List…* sidebar consumes |
+| **v1.7.1** | Updated app icon and About artwork |
 | **v1.7.0** | In-app stable release checks and verified downloads |
 | v1.6.0 | SNMP response validation, mDNS adapter selection, monitor lifecycle, CSV export and scan failure fixes; 16 new regression tests |
 | v1.5 | Previous stable: mDNS IP read directly from packet source address; removes active resolve step and adds GitHub Actions Windows EXE build |

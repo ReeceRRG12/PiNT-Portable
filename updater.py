@@ -19,7 +19,7 @@ from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_ope
 import certifi
 
 
-APP_VERSION = "1.7.0"
+APP_VERSION = "1.7.1"
 _REPO = "ReeceRRG12/PiNT-Portable"
 _LATEST = f"https://api.github.com/repos/{_REPO}/releases/latest"
 _MAX_JSON = 1024 * 1024
